@@ -2,7 +2,7 @@
 适用于滚动的天空(TapTap版)的破解模块，使用DeepSeek-v4f协助开发
 
 ### 功能列表
-- 去除完整性校验
+- 去除完整性校验 (暂不适配
 - 去除实名认证/防沉迷
 - 去除TapTap登录
 - 去除防沉迷支付限额
@@ -29,3 +29,8 @@
   | 10 | PropLevitate::get_IsTrigger | 0x124b6bc | mov w0,#1;ret |
   | 11 | PropLevitate::TakeLevitate | 0x124b970 | ret |
   | 12 | PropUtil::get_Get_Levitate | 0x15c6be8 | movz w0,#9999;ret |
+
+## TODO
+- [ ] [调试菜单入口](https://rolling-sky.fandom.com/wiki/Debug_Button) - 暂无考证当前版本是否存在，需分析
+- [ ] 即时道具 - [参考](https://rolling-sky.fandom.com/wiki/Neon_Boxes)
+- [ ] 全版本去签名校验
