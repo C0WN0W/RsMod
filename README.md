@@ -1,5 +1,5 @@
 # RSMOD
-适用于滚动的天空(TapTap版)的破解模块，使用DeepSeek-v4f协助开发
+适用于滚动的天空(TapTap版)的破解模块，使用DeepSeek-v4f协助开发，[下载最新版](https://github.com/Xposed-Modules-Repo/io.github.c0wn0w.rsmod/releases/latest)
 
 ### 功能列表
 - 去除完整性校验 (暂不适配
