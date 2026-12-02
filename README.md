@@ -14,4 +14,6 @@
 ## TODO
 - [ ] [调试菜单入口](https://rolling-sky.fandom.com/wiki/Debug_Button) - 暂无考证当前版本是否存在，需分析
 - [ ] 即时道具 - [参考](https://rolling-sky.fandom.com/wiki/Neon_Boxes)
-- [ ] 全版本去签名校验
+
+## NEVERDO
+- [x] 全版本去签名校验 ~~(我不会做)~~
