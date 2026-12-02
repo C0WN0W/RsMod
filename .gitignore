@@ -53,7 +53,7 @@ main3.java
 main4.java
 
 # 开发文档
-docs/
+/docs/
 
 # release目录产物
 app/release/
