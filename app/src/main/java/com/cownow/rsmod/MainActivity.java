@@ -85,9 +85,16 @@ public class MainActivity extends AppCompatActivity {
         swIntegrity = addRow(apk, R.drawable.ic_shield,
                 R.string.ui_row_integrity, R.string.ui_row_integrity_sub,
                 prefs.getBoolean(Config.K_INTEGRITY, true));
-        swIntegrity = addRow(apk, R.drawable.ic_shield,
-                R.string.ui_row_sig, R.string.ui_row_sig_sub,
-                prefs.getBoolean(Config.K_INTEGRITY, false));
+
+        // 签名校验绕过：FairGuard 的保护，暂时不考虑，开关只占位
+        View sigRow = addRowView(apk, R.drawable.ic_lock,
+                getString(R.string.ui_row_sig), getString(R.string.ui_row_sig_sub), false);
+        sigRow.setOnClickListener(null);
+        sigRow.setAlpha(0.6f);
+        MaterialSwitch sigSwitch = sigRow.findViewById(R.id.row_switch);
+        sigSwitch.setEnabled(false);
+        sigSwitch.setChecked(false);
+
         swPay = addRow(apk, R.drawable.ic_pay,
                 R.string.ui_row_pay, R.string.ui_row_pay_sub,
                 prefs.getBoolean(Config.K_PAY, true));
@@ -114,10 +121,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private MaterialSwitch addRow(LinearLayout group, int iconRes, int titleRes, int subtitleRes, boolean checked) {
+        View row = addRowView(group, iconRes, getString(titleRes), getString(subtitleRes), checked);
+        return row.findViewById(R.id.row_switch);
+    }
+
+    private View addRowView(LinearLayout group, int iconRes, String title, String subtitle, boolean checked) {
         View row = getLayoutInflater().inflate(R.layout.item_switch_row, group, false);
         ((ImageView) row.findViewById(R.id.row_icon)).setImageResource(iconRes);
-        ((TextView) row.findViewById(R.id.row_title)).setText(titleRes);
-        ((TextView) row.findViewById(R.id.row_subtitle)).setText(subtitleRes);
+        ((TextView) row.findViewById(R.id.row_title)).setText(title);
+        ((TextView) row.findViewById(R.id.row_subtitle)).setText(subtitle);
 
         final MaterialSwitch sw = row.findViewById(R.id.row_switch);
         sw.setChecked(checked);
@@ -125,7 +137,7 @@ public class MainActivity extends AppCompatActivity {
         // 整行可点，点一下切换开关（Material 列表常见交互）
         row.setOnClickListener(v -> sw.toggle());
         group.addView(row);
-        return sw;
+        return row;
     }
 
     // ---------------- 输入区 ----------------

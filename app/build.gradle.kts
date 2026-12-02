@@ -12,8 +12,8 @@ android {
         applicationId = "com.cownow.rsmod"
         minSdk = 28
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.7"
+        versionCode = 10
+        versionName = "1.8.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

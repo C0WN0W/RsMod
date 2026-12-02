@@ -85,6 +85,7 @@ public final class Config {
         integrity = true;
         pay = true;
         compliance = true;
+        adSkip = true;
         pushRewardById = false;
         nativePatch = true;
         allProcesses = false;

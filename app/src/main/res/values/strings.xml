@@ -30,7 +30,7 @@
     <string name="ui_row_integrity">MD5校验绕过</string>
     <string name="ui_row_integrity_sub">拦截进程md5校验失败导致的闪退</string>
     <string name="ui_row_sig">签名校验绕过</string>
-    <string name="ui_row_sig_sub">开了也没用，我还没做。</string>
+    <string name="ui_row_sig_sub">我不会绕，没Root拜拜</string>
     <string name="ui_row_pay">内购破解</string>
     <string name="ui_row_pay_sub">payOfProductID 直接回调支付成功</string>
     <string name="ui_row_compliance">去除防沉迷验证</string>

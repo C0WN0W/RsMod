@@ -3,6 +3,7 @@ package com.cownow.rsmod.util;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.lang.reflect.Field;
@@ -19,13 +20,24 @@ import de.robv.android.xposed.XposedHelpers;
 public final class HookUtil {
 
     private static final String TAG = "[RsMod]";
+    /** logcat 标签，LSPatch / LSPosed 都能抓到：adb logcat -s RsMod:I */
+    public static final String LOGCAT_TAG = "RsMod";
 
     private HookUtil() {
     }
 
     // ---------------- 日志 ----------------
 
+    /**
+     * 双通道输出：
+     *   android.util.Log -> logcat tag "RsMod"（LSPatch 下也能稳定抓到）
+     *   XposedBridge.log -> 框架自己的日志文件
+     */
     public static void log(String msg) {
+        try {
+            Log.i(LOGCAT_TAG, msg == null ? "null" : msg);
+        } catch (Throwable ignored) {
+        }
         try {
             XposedBridge.log(TAG + " " + msg);
         } catch (Throwable ignored) {
@@ -33,6 +45,10 @@ public final class HookUtil {
     }
 
     public static void log(Throwable t) {
+        try {
+            Log.e(LOGCAT_TAG, "throwable", t);
+        } catch (Throwable ignored) {
+        }
         try {
             XposedBridge.log(t);
         } catch (Throwable ignored) {
@@ -95,6 +111,10 @@ public final class HookUtil {
             }
             for (Method m : ms) {
                 if (!m.getName().equals(methodName)) {
+                    continue;
+                }
+                // 接口/抽象方法 hook 不了（Xposed 会抛 IllegalArgumentException），提前跳过，别刷日志
+                if (java.lang.reflect.Modifier.isAbstract(m.getModifiers())) {
                     continue;
                 }
                 try {
