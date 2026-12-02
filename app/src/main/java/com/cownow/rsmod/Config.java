@@ -17,6 +17,7 @@ public final class Config {
 
     // ---- key ----
     public static final String K_INTEGRITY = "integrity";
+    public static final String K_Sig = "sig";
     public static final String K_PAY = "pay";
     public static final String K_COMPLIANCE = "compliance";
     public static final String K_AD_SKIP = "ad_skip";

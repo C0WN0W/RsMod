@@ -37,6 +37,7 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity {
 
     private MaterialSwitch swIntegrity;
+    private MaterialSwitch swSig;
     private MaterialSwitch swPay;
     private MaterialSwitch swCompliance;
     private MaterialSwitch swAdSkip;
@@ -84,6 +85,9 @@ public class MainActivity extends AppCompatActivity {
         swIntegrity = addRow(apk, R.drawable.ic_shield,
                 R.string.ui_row_integrity, R.string.ui_row_integrity_sub,
                 prefs.getBoolean(Config.K_INTEGRITY, true));
+        swIntegrity = addRow(apk, R.drawable.ic_shield,
+                R.string.ui_row_sig, R.string.ui_row_sig_sub,
+                prefs.getBoolean(Config.K_INTEGRITY, false));
         swPay = addRow(apk, R.drawable.ic_pay,
                 R.string.ui_row_pay, R.string.ui_row_pay_sub,
                 prefs.getBoolean(Config.K_PAY, true));
