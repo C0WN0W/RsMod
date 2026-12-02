@@ -33,6 +33,7 @@ public final class Config {
     // ---- 界面偏好（只给模块自己的设置页用）----
     public static final String K_THEME_MODE = "theme_mode";
     public static final String K_NAV_STYLE = "nav_style";
+    public static final String K_TOAST_ON_START = "toast_on_start";
 
     public static final String THEME_SYSTEM = "system";
     public static final String THEME_LIGHT = "light";
@@ -55,6 +56,7 @@ public final class Config {
     public static boolean nativePatch = true;
     public static boolean allProcesses = false;
     public static boolean strictVerify = false;
+    public static boolean toastOnStart = true;
     public static String nativeMask = DEFAULT_MASK;
     public static String nativeRva = "";
     public static String source = SRC_DEFAULTS;
@@ -101,6 +103,7 @@ public final class Config {
         nativePatch = true;
         allProcesses = false;
         strictVerify = false;
+        toastOnStart = true;
         nativeMask = DEFAULT_MASK;
         nativeRva = "";
         source = SRC_DEFAULTS;
@@ -124,6 +127,7 @@ public final class Config {
             nativePatch = p.getBoolean(K_NATIVE, true);
             allProcesses = p.getBoolean(K_ALL_PROCESSES, false);
             strictVerify = p.getBoolean(K_STRICT_VERIFY, false);
+            toastOnStart = p.getBoolean(K_TOAST_ON_START, true);
             nativeMask = p.getString(K_NATIVE_MASK, DEFAULT_MASK);
             nativeRva = p.getString(K_NATIVE_RVA, "");
             return true;
@@ -157,6 +161,7 @@ public final class Config {
         nativePatch = b.getBoolean(K_NATIVE, true);
         allProcesses = b.getBoolean(K_ALL_PROCESSES, false);
         strictVerify = b.getBoolean(K_STRICT_VERIFY, false);
+        toastOnStart = b.getBoolean(K_TOAST_ON_START, true);
         nativeMask = b.getString(K_NATIVE_MASK, DEFAULT_MASK);
         nativeRva = b.getString(K_NATIVE_RVA, "");
         return true;
@@ -178,6 +183,7 @@ public final class Config {
         b.putBoolean(K_NATIVE, p.getBoolean(K_NATIVE, true));
         b.putBoolean(K_ALL_PROCESSES, p.getBoolean(K_ALL_PROCESSES, false));
         b.putBoolean(K_STRICT_VERIFY, p.getBoolean(K_STRICT_VERIFY, false));
+        b.putBoolean(K_TOAST_ON_START, p.getBoolean(K_TOAST_ON_START, true));
         b.putString(K_NATIVE_MASK, p.getString(K_NATIVE_MASK, DEFAULT_MASK));
         b.putString(K_NATIVE_RVA, p.getString(K_NATIVE_RVA, ""));
         b.putBoolean(K_CFG_WRITTEN, p.getBoolean(K_CFG_WRITTEN, true));
@@ -199,6 +205,7 @@ public final class Config {
                 .putBoolean(K_NATIVE, p.getBoolean(K_NATIVE, true))
                 .putBoolean(K_ALL_PROCESSES, p.getBoolean(K_ALL_PROCESSES, false))
                 .putBoolean(K_STRICT_VERIFY, p.getBoolean(K_STRICT_VERIFY, false))
+                .putBoolean(K_TOAST_ON_START, p.getBoolean(K_TOAST_ON_START, true))
                 .putString(K_NATIVE_MASK, p.getString(K_NATIVE_MASK, DEFAULT_MASK))
                 .putString(K_NATIVE_RVA, p.getString(K_NATIVE_RVA, ""))
                 .apply();

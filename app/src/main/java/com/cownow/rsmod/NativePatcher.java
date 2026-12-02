@@ -64,7 +64,8 @@ public final class NativePatcher implements Runnable {
     private static final long OFF_MIN = 0x1000L;
     private static final long OFF_MAX = 0x2a00000L;
 
-    private static final int WAIT_LOOPS = 120;
+    /** 等 rwx 段出现；30 秒足够 FairGuard 解密，超时就明确报错，别让用户干等 2 分钟没提示。 */
+    private static final int WAIT_LOOPS = 30;
     private static final long WAIT_GAP_MS = 1000L;
 
     /** 补丁结果码 */
@@ -101,7 +102,18 @@ public final class NativePatcher implements Runnable {
         try {
             if (!UnsafeMem.init()) {
                 HookUtil.log("无法获取 Unsafe，补丁退出: " + UnsafeMem.error());
-                HookUtil.toast(ctx, "RsMod: Unsafe 不可用");
+                fail("Unsafe 不可用");
+                return;
+            }
+
+            // 补丁体是 ARM64 指令；进程不是 arm64（模拟器 arm32 翻译 / x86）时写进去只会崩，直接跳过
+            if (!isArm64Process()) {
+                String abi = android.os.Build.SUPPORTED_ABIS.length > 0
+                        ? android.os.Build.SUPPORTED_ABIS[0] : "?";
+                HookUtil.log("当前进程不是 arm64，跳过无敌补丁（ABI[0]=" + abi
+                        + " is64=" + android.os.Process.is64Bit()
+                        + " abis=" + java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS) + "）");
+                skip("非 arm64", "非 arm64（ABI=" + abi + "）");
                 return;
             }
 
@@ -112,7 +124,7 @@ public final class NativePatcher implements Runnable {
             if (base == 0L) {
                 HookUtil.log("未定位到已解密的 libil2cpp 段，放弃 err=" + UnsafeMem.error()
                         + " maps:" + MemoryMaps.describe(SO_NAME));
-                HookUtil.toast(ctx, "RsMod: 未定位到 il2cpp");
+                fail("未定位到 il2cpp", "未定位到 il2cpp（没等到 rwx 段）");
                 return;
             }
             HookUtil.log("il2cpp 就绪 base=0x" + Long.toHexString(base));
@@ -143,13 +155,55 @@ public final class NativePatcher implements Runnable {
             dumpHeads(base, rvas);
 
             if (skipped > 0) {
-                HookUtil.toast(ctx, "RVA 已过期，请重跑 relocate（已跳过 " + skipped + " 处）");
+                HookUtil.toast(ctx, "发现" + skipped + "个无效RVA");
+                state("已写入 " + changed + " 处，跳过 " + skipped + " 处（RVA 可能过期）");
             } else {
-                HookUtil.toast(ctx, "RsMod: " + changed + " hooks success");
+                HookUtil.toast(ctx, "无敌Hook成功" + changed + "次");
+                state("已生效 " + changed + " 处");
             }
         } catch (Throwable t) {
             HookUtil.log("native patcher fatal " + t);
+            fail("补丁异常", String.valueOf(t));
         }
+    }
+
+    private static boolean isArm64Process() {
+        try {
+            if (!android.os.Process.is64Bit()) {
+                return false;
+            }
+            String[] abis = android.os.Build.SUPPORTED_ABIS;
+            return abis != null && abis.length > 0 && abis[0].startsWith("arm64");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 结果回传设置页（game 进程 -> Provider），不依赖 Toast。 */
+    private void state(String text) {
+        try {
+            com.cownow.rsmod.status.HookReporter.reportNative(ctx, text);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void fail(String why) {
+        fail(why, why);
+    }
+
+    /** Toast 只给短句，完整原因进日志与设置页。 */
+    private void fail(String toastWhy, String stateWhy) {
+        HookUtil.toast(ctx, "Hook失败: " + toastWhy);
+        state("失败：" + stateWhy);
+    }
+
+    private void skip(String why) {
+        skip(why, why);
+    }
+
+    private void skip(String toastWhy, String stateWhy) {
+        HookUtil.toast(ctx, "Hook跳过：" + toastWhy);
+        state("跳过：" + stateWhy);
     }
 
     // ---------------- 等待段就绪 ----------------
@@ -175,6 +229,7 @@ public final class NativePatcher implements Runnable {
             }
             if ((i + 1) % 5 == 0) {
                 HookUtil.log("[等待 " + (i + 1) + "s] base=0x" + Long.toHexString(cand)
+                        + " so段数=" + MemoryMaps.segments(SO_NAME).size()
                         + " err=" + UnsafeMem.error());
             }
             try {

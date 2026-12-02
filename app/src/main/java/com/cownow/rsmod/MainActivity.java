@@ -51,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialSwitch swNative;
     private MaterialSwitch swAllProcesses;
     private MaterialSwitch swStrict;
+    private MaterialSwitch swToastOnStart;
 
     private TextInputLayout tilMask;
     private TextInputLayout tilRva;
@@ -319,6 +320,12 @@ public class MainActivity extends AppCompatActivity {
             applyChip(false, R.string.ui_status_unknown);
             detail.setText(R.string.ui_status_detail_none);
         }
+
+        // 无敌补丁结果：Toast 一闪就没了，这里留一份，方便区分"模块没注入"和"补丁没定位"
+        String nativeStatus = StatusStore.nativeStatus(this);
+        if (nativeStatus != null && !nativeStatus.isEmpty()) {
+            detail.setText(detail.getText() + "\n无敌补丁：" + nativeStatus);
+        }
     }
 
     private String cfgLabel(String cfg) {
@@ -406,6 +413,7 @@ public class MainActivity extends AppCompatActivity {
                 .putBoolean(Config.K_NATIVE, swNative.isChecked())
                 .putBoolean(Config.K_ALL_PROCESSES, swAllProcesses.isChecked())
                 .putBoolean(Config.K_STRICT_VERIFY, swStrict.isChecked())
+                .putBoolean(Config.K_TOAST_ON_START, swToastOnStart != null && swToastOnStart.isChecked())
                 .putString(Config.K_NATIVE_MASK, mask)
                 .putString(Config.K_NATIVE_RVA, rva)
                 .apply();
@@ -533,6 +541,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void bindSettings() {
+        LinearLayout settingsRows = findViewById(R.id.group_settings);
+        swToastOnStart = addRow(settingsRows, R.drawable.ic_info,
+                R.string.ui_row_toast, R.string.ui_row_toast_sub,
+                prefs.getBoolean(Config.K_TOAST_ON_START, true));
+
         MaterialButtonToggleGroup themeGroup = findViewById(R.id.group_theme);
         MaterialButtonToggleGroup navGroup = findViewById(R.id.group_nav);
 

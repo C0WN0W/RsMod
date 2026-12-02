@@ -35,6 +35,7 @@
             <intent-filter>
                 <action android:name="com.cownow.rsmod.action.HEARTBEAT" />
                 <action android:name="com.cownow.rsmod.action.DUMP_STATE" />
+                <action android:name="com.cownow.rsmod.action.NATIVE_STATE" />
             </intent-filter>
         </receiver>
 

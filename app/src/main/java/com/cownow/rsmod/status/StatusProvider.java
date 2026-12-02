@@ -34,7 +34,26 @@ public class StatusProvider extends ContentProvider {
         if (StatusStore.METHOD_DUMP_STATE.equals(method)) {
             return serveDumpState(extras);
         }
+        if (StatusStore.METHOD_NATIVE_STATE.equals(method)) {
+            return serveNativeState(extras);
+        }
         return serveHeartbeat(method, arg, extras);
+    }
+
+    /** 无敌补丁结果：游戏进程上报，只写状态。 */
+    private Bundle serveNativeState(Bundle extras) {
+        Bundle out = new Bundle();
+        String caller = callerPackage();
+        if (caller == null
+                || (!StatusStore.MODULE_PKG.equals(caller) && !StatusStore.GAME_PKG.equals(caller))) {
+            out.putBoolean("ok", false);
+            out.putString("reason", "unauthorized caller " + caller);
+            return out;
+        }
+        String status = extras == null ? "" : extras.getString(StatusStore.EXTRA_NATIVE_STATUS);
+        StatusStore.recordNative(getContext(), status);
+        out.putBoolean("ok", true);
+        return out;
     }
 
     /** dump 面板：游戏进程上报进度 / 最终 RVA（只写状态，不读任何东西）。 */

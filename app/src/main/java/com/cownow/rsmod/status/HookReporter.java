@@ -91,4 +91,27 @@ public final class HookReporter {
         } catch (Throwable ignored) {
         }
     }
+
+    /** 无敌补丁结果：游戏进程上报，设置页「功能」页直接显示，不依赖 Toast。 */
+    public static void reportNative(Context ctx, String status) {
+        if (ctx == null) {
+            return;
+        }
+        Bundle extras = new Bundle();
+        extras.putString(StatusStore.EXTRA_PKG, ctx.getPackageName());
+        extras.putString(StatusStore.EXTRA_NATIVE_STATUS, status == null ? "" : status);
+        try {
+            ctx.getContentResolver().call(StatusStore.HEARTBEAT_URI,
+                    StatusStore.METHOD_NATIVE_STATE, null, extras);
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent i = new Intent(StatusStore.ACTION_NATIVE_STATE);
+            i.setComponent(new ComponentName(StatusStore.MODULE_PKG, StatusStore.RECEIVER));
+            i.putExtras(extras);
+            ctx.sendBroadcast(i);
+        } catch (Throwable ignored) {
+        }
+    }
 }

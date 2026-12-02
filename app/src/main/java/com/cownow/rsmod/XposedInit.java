@@ -104,7 +104,7 @@ public final class XposedInit implements IXposedHookLoadPackage, IXposedHookZygo
 
         if (Config.SRC_DEFAULTS.equals(Config.source)) {
             HookUtil.log("!! 配置读取失败（prefs 不可读且 Provider 无响应），已回退默认值");
-            HookUtil.toast(ctx, "RsMod: 配置读取失败，已使用默认值");
+            HookUtil.toast(ctx, "配置读取失败");
         }
 
         if (Config.integrity) {
@@ -149,6 +149,11 @@ public final class XposedInit implements IXposedHookLoadPackage, IXposedHookZygo
 
         HookUtil.log("install end");
 
+        // 启动提示：让用户一眼确认"模块到底注入了没有"，不再只靠无敌补丁那条 30s 后才来的 toast
+        if (Config.toastOnStart) {
+            HookUtil.toast(ctx, "RsMod: " + enabledSummary() + "(配置: " + Config.source + ")");
+        }
+
         // 注册 dump 触发端：设置页点「开始 Dump」时发广播过来
         try {
             com.cownow.rsmod.dump.DumpTrigger.register(ctx);
@@ -162,5 +167,30 @@ public final class XposedInit implements IXposedHookLoadPackage, IXposedHookZygo
         } catch (Throwable t) {
             HookUtil.log("report fail " + t);
         }
+    }
+
+    /** Toast 里用一句话说明这次开了哪些功能。 */
+    private String enabledSummary() {
+        StringBuilder sb = new StringBuilder();
+        if (Config.integrity) {
+            sb.append("校验·");
+        }
+        if (Config.pay) {
+            sb.append("内购·");
+        }
+        if (Config.compliance) {
+            sb.append("防沉迷·");
+        }
+        if (Config.adSkip) {
+            sb.append("广告·");
+        }
+        if (Config.nativePatch) {
+            sb.append("无敌·");
+        }
+        if (sb.length() == 0) {
+            return "全部关闭";
+        }
+        sb.setLength(sb.length() - 1);
+        return sb.toString();
     }
 }

@@ -85,6 +85,8 @@
     <string name="ui_nav_icons">图标 + 文字</string>
     <string name="ui_nav_text">纯文本</string>
     <string name="ui_settings_hint">立即生效，无需保存设置</string>
+    <string name="ui_row_toast">启动时 Toast 提示</string>
+    <string name="ui_row_toast_sub">游戏启动后提示"已注入"以及本次开启的功能</string>
 
     <string name="ui_reset_title">恢复默认设置？</string>
     <string name="ui_reset_message">所有开关与自定义 RVA 都会回到模块内置的初始值。</string>

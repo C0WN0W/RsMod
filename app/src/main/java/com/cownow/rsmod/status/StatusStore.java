@@ -34,6 +34,11 @@ public final class StatusStore {
     public static final String EXTRA_DUMP_STATUS = "dump_status";
     public static final String EXTRA_DUMP_RVAS = "dump_rvas";
 
+    // ---- 无敌补丁状态（NativePatcher -> 设置页）----
+    public static final String METHOD_NATIVE_STATE = "native_state";
+    public static final String ACTION_NATIVE_STATE = "com.cownow.rsmod.action.NATIVE_STATE";
+    public static final String EXTRA_NATIVE_STATUS = "native_status";
+
     private static final String PREFS = "rsmod_status";
     private static final String K_SELF_TIME = "self_time";
     private static final String K_GAME_TIME = "game_time";
@@ -43,6 +48,8 @@ public final class StatusStore {
     private static final String K_DUMP_STATUS = "dump_status";
     private static final String K_DUMP_RVAS = "dump_rvas";
     private static final String K_DUMP_TIME = "dump_time";
+    private static final String K_NATIVE_STATUS = "native_status";
+    private static final String K_NATIVE_TIME = "native_time";
 
     private StatusStore() {
     }
@@ -122,6 +129,25 @@ public final class StatusStore {
 
     public static long dumpTime(Context ctx) {
         return prefs(ctx).getLong(K_DUMP_TIME, 0L);
+    }
+
+    /** NativePatcher 的结果（生效 N 处 / 跳过原因 / 不是 arm64 …），设置页直接显示。 */
+    public static void recordNative(Context ctx, String status) {
+        if (ctx == null) {
+            return;
+        }
+        prefs(ctx).edit()
+                .putString(K_NATIVE_STATUS, status == null ? "" : status)
+                .putLong(K_NATIVE_TIME, System.currentTimeMillis())
+                .apply();
+    }
+
+    public static String nativeStatus(Context ctx) {
+        return prefs(ctx).getString(K_NATIVE_STATUS, "");
+    }
+
+    public static long nativeTime(Context ctx) {
+        return prefs(ctx).getLong(K_NATIVE_TIME, 0L);
     }
 
     public static void clear(Context ctx) {

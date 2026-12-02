@@ -26,6 +26,12 @@ public class StatusReceiver extends BroadcastReceiver {
             return;
         }
 
+        if (StatusStore.ACTION_NATIVE_STATE.equals(action)) {
+            StatusStore.recordNative(context,
+                    intent.getStringExtra(StatusStore.EXTRA_NATIVE_STATUS));
+            return;
+        }
+
         if (!StatusStore.ACTION_HEARTBEAT.equals(action)) {
             return;
         }

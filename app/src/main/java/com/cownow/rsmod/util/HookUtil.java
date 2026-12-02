@@ -55,16 +55,22 @@ public final class HookUtil {
         }
     }
 
+    /**
+     * 统一 Toast 格式：一句话、带 "RsMod: " 前缀，详细原因写日志/设置页，不往 Toast 里塞。
+     * 调用方只传短句即可。
+     */
     public static void toast(final Context ctx, final String msg) {
-        if (ctx == null) {
+        if (ctx == null || msg == null) {
             return;
         }
+        final String text = msg.startsWith("RsMod") ? msg : "RsMod: " + msg;
+        log("[toast] " + text);
         try {
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show();
                     } catch (Throwable t) {
                         log("toast fail " + t);
                     }

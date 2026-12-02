@@ -594,6 +594,13 @@
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                         android:textColor="?attr/colorOnSurface" />
 
+                    <!-- 启动提示开关：行由代码 inflate item_switch_row 填进来 -->
+                    <LinearLayout
+                        android:id="@+id/group_settings"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
