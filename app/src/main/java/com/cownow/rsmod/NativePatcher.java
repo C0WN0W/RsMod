@@ -15,12 +15,12 @@ public final class NativePatcher implements Runnable {
     public static final String SO_NAME = "libil2cpp.so";
 
     /** 默认 RVA；rva.txt 或模块设置可覆盖。 */
-    public static final int[] DEFAULT_RVAS = new int[]{
-            0x124c584, 0x15c6a3c, 0x15c6d0c,
-            0xcc3bf4, 0xcc3a78, 0x124c2f0,
-            0x124bc4c, 0x124bcd4, 0x15c6918,
-            // 浮空
-            0x124b634, 0x124b6bc, 0x124b970, 0x15c6be8
+    public static final int[] DEFAULT_RVAS = new int[] {
+            0x1399b80, 0x1757ee4, 0x17581b4,
+            0xc61bf0, 0xc61a74, 0x13998ec,
+            0x1399248, 0x13992d0, 0x1757dc0,
+            0x1398c30, 0x1398cb8, 0x1398f6c,
+            0x1758090
     };
 
     public static final String[] TARGET_NAMES = new String[]{
