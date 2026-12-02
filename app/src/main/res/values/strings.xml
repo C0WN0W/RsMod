@@ -50,14 +50,44 @@
     <string name="ui_mask_hint">Hook开关 (13 位 0/1)</string>
     <string name="ui_mask_helper">默认 1001111111111，顺序对应下方目标表，错误修改可能会导致补丁失效</string>
     <string name="ui_rva_hint">自定义 RVA (留空 = 用内置默认值)</string>
-    <string name="ui_rva_helper">9 位 HEX，逗号分隔</string>
+    <string name="ui_rva_helper">13 位 HEX，逗号分隔</string>
 
     <string name="ui_save">保存</string>
     <string name="ui_reset">恢复默认</string>
     <string name="ui_export">导出 rva.txt 到应用外部目录</string>
+    <string name="ui_save_hint">改完点右上角 ✓ 保存（⋮ 里有「恢复默认」）</string>
+
+    <!-- 顶部导航 -->
+    <string name="tab_features">功能</string>
+    <string name="tab_advanced">高级</string>
+    <string name="tab_feedback">反馈</string>
+    <string name="tab_settings">设置</string>
+
+    <!-- 反馈页 -->
+    <string name="ui_section_feedback">反馈</string>
+    <!-- 请输入文本 -->
+    <string name="ui_feedback_hint">&lt;string name=&quot;ui_feedback_hint&quot;&gt;&lt;/string&gt;</string>
+    <string name="ui_btn_source">源码</string>
+    <string name="ui_btn_issue">反馈 / Issue</string>
+    <string name="ui_btn_broken">无敌失效了</string>
+    <string name="ui_link_todo">链接还没填，等作者补上</string>
+    <!-- 仓库链接：先占位，后面换成正式地址 -->
+    <string name="repo_url" translatable="false">https://github.com/C0WN0W/RsMod</string>
+    <string name="repo_issues_url" translatable="false">https://github.com/C0WN0W/RsMod/issues</string>
+
+    <!-- 设置页 -->
+    <string name="ui_section_settings">设置</string>
+    <string name="ui_settings_theme">主题</string>
+    <string name="ui_theme_system">跟随系统</string>
+    <string name="ui_theme_light">亮色</string>
+    <string name="ui_theme_dark">暗色</string>
+    <string name="ui_settings_nav">导航栏风格</string>
+    <string name="ui_nav_icons">图标 + 文字</string>
+    <string name="ui_nav_text">纯文本</string>
+    <string name="ui_settings_hint">立即生效，无需保存设置</string>
 
     <string name="ui_reset_title">恢复默认设置？</string>
-    <string name="ui_reset_message">所有开关与自定义 RVA 都会回到脚本里的初始值。</string>
+    <string name="ui_reset_message">所有开关与自定义 RVA 都会回到模块内置的初始值。</string>
     <string name="ui_confirm">恢复</string>
     <string name="ui_cancel">取消</string>
 

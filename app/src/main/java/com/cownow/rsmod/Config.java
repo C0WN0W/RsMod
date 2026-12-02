@@ -30,6 +30,17 @@ public final class Config {
     /** 设置页至少保存过一次的标记：没有它就说明 prefs 没写过，不能拿默认值当真。 */
     public static final String K_CFG_WRITTEN = "cfg_written";
 
+    // ---- 界面偏好（只给模块自己的设置页用）----
+    public static final String K_THEME_MODE = "theme_mode";
+    public static final String K_NAV_STYLE = "nav_style";
+
+    public static final String THEME_SYSTEM = "system";
+    public static final String THEME_LIGHT = "light";
+    public static final String THEME_DARK = "dark";
+
+    public static final String NAV_ICONS = "icons";   // 图标 + 文字
+    public static final String NAV_TEXT = "text";     // 纯文本
+
     // ---- 配置来源 ----
     public static final String SRC_PREFS = "prefs";
     public static final String SRC_PROVIDER = "provider";

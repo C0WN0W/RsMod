@@ -1,6 +1,7 @@
 package com.cownow.rsmod;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -12,13 +13,18 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.NestedScrollView;
 
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -53,12 +59,15 @@ public class MainActivity extends AppCompatActivity {
 
     private Chip chipStatus;
     private SharedPreferences prefs;
+    private int currentTab = 0;
+    private static final String KEY_TAB = "tab";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        prefs = Config.uiPrefs(this);
+        applyThemeMode();   // 必须在 setContentView 之前
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        prefs = Config.uiPrefs(this);
         // 首次打开就把默认值落盘并打上 cfg_written：游戏侧 prefs 通道才认这份文件
         Config.ensureWritten(this);
 
@@ -66,16 +75,140 @@ public class MainActivity extends AppCompatActivity {
         bindAdvanced();
         bindStatus();
         bindDump();
+        bindTabs(savedInstanceState);
+        bindFeedback();
+        bindSettings();
 
-        findViewById(R.id.btn_save).setOnClickListener(v -> save());
-        findViewById(R.id.btn_reset).setOnClickListener(v -> confirmReset());
         findViewById(R.id.btn_export).setOnClickListener(v -> exportRva());
         findViewById(R.id.btn_dump).setOnClickListener(v -> startDump());
         findViewById(R.id.btn_dump_refresh).setOnClickListener(v -> bindDump());
         findViewById(R.id.btn_apply_rva).setOnClickListener(v -> applyDumpRvas());
 
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_save) {
+                save();
+                return true;
+            }
+            if (id == R.id.action_reset) {
+                confirmReset();
+                return true;
+            }
+            return false;
+        });
+
         ((TextView) findViewById(R.id.tv_targets)).setText(targetTable());
         ((TextView) findViewById(R.id.tv_paths)).setText(pathTable());
+    }
+
+    // ---------------- 顶部导航 ----------------
+
+    private void bindTabs(Bundle savedInstanceState) {
+        final TabLayout tabs = findViewById(R.id.tab_bar);
+
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                showTab(tab.getPosition(), true);
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+                showTab(tab.getPosition(), true);
+            }
+        });
+
+        int index = savedInstanceState == null ? 0 : savedInstanceState.getInt(KEY_TAB, 0);
+        rebuildTabs(index);
+    }
+
+    /** 按导航栏风格（图标+文字 / 纯文本）重建四个 Tab，并选中指定页。 */
+    private void rebuildTabs(int selected) {
+        TabLayout tabs = findViewById(R.id.tab_bar);
+        boolean withIcon = !Config.NAV_TEXT.equals(prefs.getString(Config.K_NAV_STYLE, Config.NAV_ICONS));
+
+        tabs.clearOnTabSelectedListeners();
+        tabs.removeAllTabs();
+        addTab(tabs, withIcon, R.string.tab_features, R.drawable.ic_tab_features);
+        addTab(tabs, withIcon, R.string.tab_advanced, R.drawable.ic_tab_advanced);
+        addTab(tabs, withIcon, R.string.tab_feedback, R.drawable.ic_tab_feedback);
+        addTab(tabs, withIcon, R.string.tab_settings, R.drawable.ic_tab_settings);
+
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                showTab(tab.getPosition(), true);
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+                showTab(tab.getPosition(), true);
+            }
+        });
+
+        int index = Math.max(0, Math.min(selected, tabs.getTabCount() - 1));
+        TabLayout.Tab tab = tabs.getTabAt(index);
+        if (tab != null) {
+            tab.select();
+        }
+        // addTab 时首个 tab 已被自动选中，再 select() 只会触发 reselect，
+        // 所以这里显式刷一次，保证首屏只显示当前页
+        showTab(index, false);
+    }
+
+    private void addTab(TabLayout tabs, boolean withIcon, int titleRes, int iconRes) {
+        TabLayout.Tab tab = tabs.newTab().setText(titleRes);
+        if (withIcon) {
+            tab.setIcon(iconRes);
+        }
+        tabs.addTab(tab);
+    }
+
+    /** 0=功能 1=高级（含 RVA 相关内容）2=反馈 3=设置；切换时只显示当前页的卡片。 */
+    private void showTab(int index, boolean scrollTop) {
+        currentTab = index;
+        setVisible(R.id.card_header, index == 0);
+        setVisible(R.id.card_apk, index == 0);
+        setVisible(R.id.card_hero, index == 0);
+        setVisible(R.id.card_advanced, index == 1);
+        setVisible(R.id.card_dump, index == 1);
+        setVisible(R.id.card_targets, index == 1);
+        setVisible(R.id.card_paths, index == 1);
+        setVisible(R.id.card_tips, index == 1);
+        setVisible(R.id.card_feedback, index == 2);
+        setVisible(R.id.card_settings, index == 3);
+        if (scrollTop) {
+            scrollToTop();
+        }
+    }
+
+    private void setVisible(int id, boolean visible) {
+        View v = findViewById(id);
+        if (v != null) {
+            v.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void scrollToTop() {
+        NestedScrollView scroll = findViewById(R.id.scroll);
+        if (scroll != null) {
+            scroll.scrollTo(0, 0);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_TAB, currentTab);
     }
 
     // ---------------- 开关行 ----------------
@@ -384,15 +517,97 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------------- 文本块 ----------------
 
+    // ---------------- 反馈页 / 设置页 ----------------
+
+    private void bindFeedback() {
+        findViewById(R.id.btn_source).setOnClickListener(v -> openUrl(getString(R.string.repo_url)));
+        findViewById(R.id.btn_issue).setOnClickListener(v -> openUrl(getString(R.string.repo_issues_url)));
+        findViewById(R.id.btn_broken).setOnClickListener(v -> {
+            TabLayout tabs = findViewById(R.id.tab_bar);
+            TabLayout.Tab advanced = tabs.getTabAt(1);
+            if (advanced != null) {
+                advanced.select();
+            }
+            showTab(1, true);
+        });
+    }
+
+    private void bindSettings() {
+        MaterialButtonToggleGroup themeGroup = findViewById(R.id.group_theme);
+        MaterialButtonToggleGroup navGroup = findViewById(R.id.group_nav);
+
+        String mode = prefs.getString(Config.K_THEME_MODE, Config.THEME_SYSTEM);
+        themeGroup.check(Config.THEME_LIGHT.equals(mode) ? R.id.btn_theme_light
+                : Config.THEME_DARK.equals(mode) ? R.id.btn_theme_dark
+                : R.id.btn_theme_system);
+
+        boolean navText = Config.NAV_TEXT.equals(prefs.getString(Config.K_NAV_STYLE, Config.NAV_ICONS));
+        navGroup.check(navText ? R.id.btn_nav_text : R.id.btn_nav_icons);
+
+        themeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            String m = checkedId == R.id.btn_theme_light ? Config.THEME_LIGHT
+                    : checkedId == R.id.btn_theme_dark ? Config.THEME_DARK
+                    : Config.THEME_SYSTEM;
+            if (m.equals(prefs.getString(Config.K_THEME_MODE, Config.THEME_SYSTEM))) {
+                return;
+            }
+            prefs.edit().putString(Config.K_THEME_MODE, m).apply();
+            applyThemeMode();   // AppCompat 会自己重建 Activity
+        });
+
+        navGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            String style = checkedId == R.id.btn_nav_text ? Config.NAV_TEXT : Config.NAV_ICONS;
+            if (style.equals(prefs.getString(Config.K_NAV_STYLE, Config.NAV_ICONS))) {
+                return;
+            }
+            prefs.edit().putString(Config.K_NAV_STYLE, style).apply();
+            rebuildTabs(currentTab);
+        });
+    }
+
+    /** 亮色 / 暗色 / 跟随系统，必须在 setContentView 之前调用。 */
+    private void applyThemeMode() {
+        String mode = prefs == null
+                ? Config.THEME_SYSTEM
+                : prefs.getString(Config.K_THEME_MODE, Config.THEME_SYSTEM);
+        int night = Config.THEME_LIGHT.equals(mode) ? AppCompatDelegate.MODE_NIGHT_NO
+                : Config.THEME_DARK.equals(mode) ? AppCompatDelegate.MODE_NIGHT_YES
+                : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        if (AppCompatDelegate.getDefaultNightMode() != night) {
+            AppCompatDelegate.setDefaultNightMode(night);
+        }
+    }
+
+    private void openUrl(String url) {
+        String u = url == null ? "" : url.trim();
+        if (u.isEmpty() || u.contains("TODO")) {
+            snack(getString(R.string.ui_link_todo));
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+        } catch (Throwable t) {
+            snack("打不开链接: " + t);
+        }
+    }
+
     private String targetTable() {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < NativePatcher.TARGET_NAMES.length; i++) {
-            sb.append(i).append("  ")
-                    .append(String.format(Locale.US, "%-33s", NativePatcher.TARGET_NAMES[i]))
-                    .append("0x").append(Integer.toHexString(NativePatcher.DEFAULT_RVAS[i]));
-            if (i != NativePatcher.TARGET_NAMES.length - 1) {
+            if (i > 0) {
                 sb.append('\n');
             }
+            String name = NativePatcher.TARGET_NAMES[i];
+            String rva = "0x" + Integer.toHexString(NativePatcher.DEFAULT_RVAS[i]);
+            // 目标名长短不一，单行对齐在窄屏上必然挤成一坨，统一两行最稳
+            sb.append(String.format(Locale.US, "%2d  %s", i, name))
+                    .append("\n      ").append(rva);
         }
         return sb.toString();
     }

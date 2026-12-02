@@ -12,8 +12,8 @@ android {
         applicationId = "com.cownow.rsmod"
         minSdk = 28
         targetSdk = 37
-        versionCode = 10
-        versionName = "1.8.2"
+        versionCode = 12
+        versionName = "1.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,6 +32,21 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    testOptions {
+        unitTests {
+            // Robolectric 需要真实资源才能 inflate 设置页
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+// Robolectric 的 ASM 读不了 JDK 25 的字节码（major 69），单测固定跑在 JDK 17 上
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        }
+    )
 }
 
 dependencies {
@@ -41,6 +56,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.14.1")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }

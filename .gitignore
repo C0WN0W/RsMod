@@ -51,8 +51,9 @@ main1.java
 main2.java
 main3.java
 main4.java
-f1.xml
-f2.xml
-f3.xml
+
+# 开发文档
+docs/
+
 # release目录产物
 app/release/
